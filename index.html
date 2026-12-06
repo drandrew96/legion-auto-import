@@ -102,7 +102,6 @@ async function loadCars() {
     content.innerHTML = `
       <p class="muted">LEGION AUTO IMPORT / Автомобили</p >
       <h1>${safe(car.title)}</h1>
-      <div class="price">${safe(car.price || "Цена уточняется")}</div>
       <div id="photos">
         ${photos.map(url =>
          `<img class="photo" src="${safe(url)}" alt="Фото автомобиля" loading="lazy">`
