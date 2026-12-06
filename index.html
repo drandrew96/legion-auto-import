@@ -104,7 +104,7 @@ async function loadCars() {
       <div class="price">${safe(car.price || "Цена уточняется")}</div>
       <div id="photos">
         ${photos.map(url =>
-          `< img class="photo" src="${safe(url)}" alt="Фото автомобиля" loading="lazy">`
+         `<img class="photo" src="${safe(url)}" alt="Фото автомобиля" loading="lazy">`
         ).join("")}
       </div>
       <div class="card">
