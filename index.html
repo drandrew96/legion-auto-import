@@ -122,9 +122,10 @@ async function loadCars() {
       .order("created_at", {ascending:false});
 
     if (error) {
-      content.innerHTML = '<p class="error">Не удалось загрузить объявления.</p >';
-      return;
-    }
+  content.innerHTML = '<p class="error">Ошибка Supabase: ' +
+    safe(error.message) + '</p >';
+  return;
+}
 
     content.innerHTML = `
       <h1>Автомобили из Китая</h1>
