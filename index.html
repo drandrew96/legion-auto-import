@@ -108,15 +108,6 @@ async function loadCars() {
         ).join("")}
       </div>
       <div class="card">
-        <h2>Характеристики</h2>
-        <div class="info">
-          Год выпуска: ${safe(car.year || "Не указан")}<br>
-          Двигатель: ${safe(car.engine || "Не указан")}<br>
-          Коробка передач: ${safe(car.transmission || "Не указана")}<br>
-          Привод: ${safe(car.drive || "Не указан")}
-        </div>
-      </div>
-      <div class="card">
         <h2>Описание</h2>
         <div class="info" style="white-space:pre-line">${safe(car.description || "Описание уточняется.")}</div>
       </div>
