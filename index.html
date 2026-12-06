@@ -47,7 +47,14 @@ const db = window.supabase.createClient(
 );
 
 const content = document.getElementById("content");
+const tg = window.Telegram?.WebApp;
+tg?.ready();
 
+const startParam = tg?.initDataUnsafe?.start_param;
+
+const urlParams = new URLSearchParams(location.search);
+const carId = startParam || urlParams.get("id");
+ 
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;",
@@ -68,7 +75,7 @@ function carCard(car) {
 }
 
 async function loadCars() {
-  const id = new URLSearchParams(location.search).get("id");
+  const id = carId;
 
   if (id) {
     if (!/^\d+$/.test(id)) {
