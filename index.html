@@ -129,7 +129,7 @@ async function loadCars() {
 
     content.innerHTML = `
       <h1>Автомобили из Китая</h1>
-      <p class="muted">Актуальные предложения LEGION AUTO IMPORT</p >
+      <p class="muted">Актуальные предложения</p >
       ${cars.length ? cars.map(carCard).join("") : "<p>Пока нет опубликованных автомобилей.</p >"}
     `;
   }
