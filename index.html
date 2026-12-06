@@ -2,44 +2,141 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LEGION AUTO IMPORT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101114;color:#fff;font-family:Arial,sans-serif}
-header{padding:24px 18px;border-bottom:1px solid #333}
+header{padding:22px;border-bottom:1px solid #333}
 .logo{font-size:23px;font-weight:bold;letter-spacing:3px}
-.sub{color:#aaa;font-size:12px;margin-top:7px}
-main{padding:22px 18px;max-width:650px;margin:auto}
-h1{font-size:27px;margin:12px 0}
-.intro{color:#aaa;line-height:1.6}
-.car{background:#1b1d22;border:1px solid #333;border-radius:14px;padding:18px;margin-top:25px}
+.sub{color:#999;font-size:12px;margin-top:7px}
+main{max-width:700px;margin:auto;padding:22px}
+h1{font-size:26px}
+.muted{color:#aaa;line-height:1.6}
+.card{background:#1b1d22;border:1px solid #333;border-radius:14px;padding:16px;margin:16px 0}
+.card img,.photo{width:100%;border-radius:10px;object-fit:cover}
 .price{font-size:25px;font-weight:bold;margin:12px 0}
-.info{color:#bbb;line-height:1.8}
-.note{color:#888;font-size:12px;margin-top:25px}
-footer{padding:25px 18px;border-top:1px solid #333;color:#888;text-align:center;font-size:12px}
+.info{line-height:1.9;color:#ccc}
+button{background:#fff;color:#111;border:0;border-radius:9px;padding:13px 18px;font-weight:bold;cursor:pointer}
+a{color:inherit;text-decoration:none}
+#photos{display:grid;gap:12px;margin:18px 0}
+.error{color:#ffaaaa}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">LEGION AUTO IMPORT</div>
-<div class="sub">АВТОМОБИЛИ ИЗ КИТАЯ ПОД ЗАКАЗ</div>
+ <div class="logo">LEGION AUTO IMPORT</div>
+ <div class="sub">АВТОМОБИЛИ ИЗ КИТАЯ ПОД ЗАКАЗ</div>
 </header>
+
 <main>
-<h1>Ваш автомобиль из Китая</h1>
-<p class="intro">Подбор, проверка и доставка автомобилей из Китая. Актуальные предложения и подробные характеристики.</p >
-<div class="car">
-<h2>Volkswagen Tayron</h2>
-<div class="price">3 315 000 ₽</div>
-<div class="info">
-Год выпуска: 2022<br>
-Двигатель: 280 TSI<br>
-Трансмиссия: уточняется<br>
-Привод: уточняется
-</div>
-</div>
-<p class="note">LEGION AUTO IMPORT · Индивидуальный подбор автомобилей</p >
+ <div id="content">Загружаем автомобили...</div>
 </main>
+
 <footer>© LEGION AUTO IMPORT</footer>
+
+<script>
+const SUPABASE_URL = https://zvonarpgejmzaeimgyod.supabase.co/rest/v1/;
+const SUPABASE_KEY = sb_publishable_7HldSagKkrZIFJVFDMa3mA_grr169YJ;
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const content = document.getElementById("content");
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+
+function carCard(car) {
+  return `
+    <a href=" ">
+      <div class="card">
+        <h2>${safe(car.title)}</h2>
+        <div class="price">${safe(car.price || "Цена уточняется")}</div>
+        <div class="muted">${safe(car.year || "")}</div>
+        <button>Подробнее</button>
+      </div>
+    </a >`;
+}
+
+async function loadCars() {
+  const id = new URLSearchParams(location.search).get("id");
+
+  if (id) {
+    if (!/^\d+$/.test(id)) {
+      content.innerHTML = '<p class="error">Неверный номер объявления.</p >';
+      return;
+    }
+
+    const {data: car, error} = await db
+      .from("cars")
+      .select("*")
+      .eq("id", Number(id))
+      .single();
+
+    if (error || !car) {
+      content.innerHTML = '<p>Автомобиль не найден.</p >';
+      return;
+    }
+
+    document.title = car.title + " — LEGION AUTO IMPORT";
+
+    const photos = Array.isArray(car.photos) ? car.photos : [];
+
+    content.innerHTML = `
+      <p class="muted">LEGION AUTO IMPORT / Автомобили</p >
+      <h1>${safe(car.title)}</h1>
+      <div class="price">${safe(car.price || "Цена уточняется")}</div>
+      <div id="photos">
+        ${photos.map(url =>
+          `< img class="photo" src="${safe(url)}" alt="Фото автомобиля" loading="lazy">`
+        ).join("")}
+      </div>
+      <div class="card">
+        <h2>Характеристики</h2>
+        <div class="info">
+          Год выпуска: ${safe(car.year || "Не указан")}<br>
+          Двигатель: ${safe(car.engine || "Не указан")}<br>
+          Коробка передач: ${safe(car.transmission || "Не указана")}<br>
+          Привод: ${safe(car.drive || "Не указан")}
+        </div>
+      </div>
+      <div class="card">
+        <h2>Описание</h2>
+        <div class="info">${safe(car.description || "Описание уточняется.")}</div>
+      </div>
+      <p><a href="?">← Все автомобили</a ></p >
+    `;
+  } else {
+    const {data: cars, error} = await db
+      .from("cars")
+      .select("*")
+      .order("created_at", {ascending:false});
+
+    if (error) {
+      content.innerHTML = '<p class="error">Не удалось загрузить объявления.</p >';
+      return;
+    }
+
+    content.innerHTML = `
+      <h1>Автомобили из Китая</h1>
+      <p class="muted">Актуальные предложения LEGION AUTO IMPORT</p >
+      ${cars.length ? cars.map(carCard).join("") : "<p>Пока нет опубликованных автомобилей.</p >"}
+    `;
+  }
+}
+
+loadCars().catch(() => {
+  content.innerHTML = '<p class="error">Ошибка загрузки страницы.</p >';
+});
+</script>
 </body>
 </html>
